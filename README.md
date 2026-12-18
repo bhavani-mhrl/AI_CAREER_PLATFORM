@@ -21,24 +21,17 @@ python -m uvicorn app.main:app --reload
 
 Open `http://127.0.0.1:8000/docs`.
 
-## Deploy the complete app on Railway
+## Deploy the complete app on Render
 
-The root `Dockerfile` builds the Vite frontend and serves it from FastAPI in one web service. API requests stay on the same origin, and React Router paths such as `/dashboard` serve the app entry point.
+The root `Dockerfile` builds the Vite frontend and serves it from FastAPI in one web service. This keeps the frontend and API on the same origin and supports React Router routes. The root `render.yaml` defines the free web service, its `/api/health` check, and the SQLite database path.
 
-1. Create a Railway project and deploy this GitHub repository.
-2. Railway builds from the root `Dockerfile`; no frontend API URL is needed.
-3. Add a Railway volume mounted at `/data` and keep `DATABASE_PATH=/data/career_academy.db` so SQLite data survives redeploys.
-4. Add optional backend variables such as `GEMINI_API_KEY`, `GEMINI_MODEL`, and the `SMTP_*` settings in Railway.
+1. In the Render Dashboard, choose **New → Blueprint**, connect `bhavani-mhrl/AI_CAREER_PROJECT`, and deploy the Blueprint from the `master` branch.
+2. The Blueprint uses Render's free web-service plan. It has no persistent disk, so accounts, practice progress, calendar events, and reminders stored in SQLite can be lost whenever Render restarts or redeploys the service. Free services can also spin down when idle; background reminder processing only runs while the service is awake.
+3. During setup, optionally provide `GEMINI_API_KEY` to enable Gemini-generated assessments and adaptive interview coaching. If you skip it, local practice and fallback coaching remain available.
+4. Optionally configure `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM` for email reminders. In-app reminders work without SMTP. `SMTP_PORT` defaults to `587`, and `SMTP_USE_TLS` defaults to `true`.
+5. Wait for the service health check to pass at `/api/health`, then open the service URL. The Vite frontend is served by the same service; do not set `VITE_API_URL`.
 
-The new deployment starts with a fresh SQLite database; existing Render data is not transferred automatically. Keep the current Render services until the new deployment and any required data migration are verified.
-
-### Deploy on Render as separate services
-
-Render can also host the backend and frontend separately:
-
-- Backend root directory: `backend`; build command: `pip install -e .`; start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-- Frontend build command: `npm install && npm run build`; publish directory: `dist`; set `VITE_API_URL` to the backend URL.
-- Add a Static Site rewrite from `/*` to `/index.html` for React Router routes.
+The deployment initializes a fresh SQLite database, and existing local or Render database contents are not transferred. For persistent user data and continuously running reminders, move to a paid Render service with a persistent disk. Browser microphone and camera features work over Render's HTTPS URL, subject to browser permissions and speech-recognition support.
 
 ## Configure Gemini
 
