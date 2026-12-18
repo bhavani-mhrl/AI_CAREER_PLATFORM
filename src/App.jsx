@@ -436,7 +436,7 @@ function Dashboard() {
   const chatComposer = (
     <div className="copilot-input">
       <Sparkles size={18} aria-hidden="true" />
-      <input value={prompt} onChange={(e) => setPrompt(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askAssistant()} placeholder={active ? `Ask about ${active.title} preparation` : 'Ask about your next interview'} />
+      <input value={prompt} onChange={(e) => setPrompt(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askAssistant()} placeholder={active ? `Ask about ${active.title} or any other question` : 'Ask about any subject, math, or career preparation'} />
       <button className="send-btn" onClick={askAssistant} disabled={assistantLoading || !prompt.trim()} aria-label="Ask the AI tutor">{assistantLoading ? '…' : <Send size={18} />}</button>
     </div>
   );
@@ -511,7 +511,7 @@ function Dashboard() {
         {chatViewOpen ? (
           <>
             <div className="chat-section-heading">
-              <div><p className="eyebrow">YOUR INTERVIEW COPILOT</p><h2>Preparation chat</h2></div>
+              <div><p className="eyebrow">YOUR STUDY & CAREER COPILOT</p><h2>AI learning assistant</h2></div>
               <button className="secondary-btn" onClick={() => setChatViewOpen(false)}>Back to preparation</button>
             </div>
             <div className="prep-chat-scroll" ref={chatScrollRef} aria-label="Preparation chat">

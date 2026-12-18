@@ -1288,7 +1288,7 @@ def retrieve_context(query: str, limit: int = 3) -> list[dict[str, str]]:
     for document in RAG_DOCUMENTS:
         terms = set(re.findall(r"[a-z0-9]+", f"{document['title']} {document['text']}".lower()))
         score = len(query_terms & terms)
-        if score:
+        if score >= 2:
             ranked.append((score, document))
     ranked.sort(key=lambda item: item[0], reverse=True)
     return [document for _, document in ranked[:limit]]
@@ -1368,8 +1368,13 @@ def assistant_chat(payload: AssistantRequest):
     sources = retrieve_context(payload.prompt)
     context = "\n\n".join(f"Source: {item['title']}\n{item['text']}" for item in sources)
     answer = generate_gemini_content(
-        "You are a career-preparation tutor. Answer accurately and concisely using the retrieved notes when relevant. "
-        "If the notes do not support a claim, say so. Do not invent company policies.\n\n"
+        "You are a helpful study and career-preparation tutor. Answer questions across subjects, math, reasoning, "
+        "everyday learning, and career or interview topics. Give a clear, sufficiently detailed answer. For calculations "
+        "and problem-solving, show the key steps and the final result; use examples when helpful. Retrieved notes are "
+        "optional supporting context, not a limit on what you can answer: use them only when directly relevant and "
+        "ignore them when they do not help. Never say a question is unanswerable just because the notes do not cover it. "
+        "Answer from general knowledge where appropriate, be transparent when uncertain, and do not invent company-specific "
+        "or personal facts.\n\n"
         f"Retrieved notes:\n{context or 'No matching notes were retrieved.'}\n\nStudent question:\n{payload.prompt}"
     )
     return {"answer": answer, "sources": [item["title"] for item in sources], "provider": "Gemini"}

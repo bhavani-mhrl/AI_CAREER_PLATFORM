@@ -41,7 +41,7 @@ The DSA runner executes JavaScript in a disposable browser worker and Python thr
 
 ## Current release
 
-The DSA practice library, browser code runner, saved attempts/bookmarks, mock interviews, retrieval-backed tutor, spaced revision queue, AI-generated multiple-choice assessments, SQL playground, aptitude practice, Insights, and profile/theme/learning/notification preferences use API and SQLite records. AI assessments generate validated batches of 1–50 questions, save/resume progress, and persist scored reports. Practice-category sessions let students choose a question count from 1 to 50. Multiple-choice is the currently supported generated assessment format; subjective evaluation, true/false, coding, and SQL-writing assessment formats are not yet implemented. The SQL playground uses a separate in-memory sample database and permits read-only queries.
+The DSA practice library, browser code runner, saved attempts/bookmarks, mock interviews, study and career tutor with relevant retrieved notes, spaced revision queue, AI-generated multiple-choice assessments, SQL playground, aptitude practice, Insights, and profile/theme/learning/notification preferences use API and SQLite records. AI assessments generate validated batches of 1–50 questions, save/resume progress, and persist scored reports. Practice-category sessions let students choose a question count from 1 to 50. Multiple-choice is the currently supported generated assessment format; subjective evaluation, true/false, coding, and SQL-writing assessment formats are not yet implemented. The SQL playground uses a separate in-memory sample database and permits read-only queries.
 
 ## Brain Arena
 

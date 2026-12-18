@@ -200,10 +200,22 @@ class PracticeFeatureTests(unittest.TestCase):
 
     def test_tutor_requires_configured_key_and_rag_retrieves_relevant_notes(self):
         self.assertTrue(main.retrieve_context("hash map pair target"))
+        self.assertFalse(main.retrieve_context("What is 40% of 20 in an interview?"))
         self.assertFalse(main.ai_status()["configured"])
         with self.assertRaises(HTTPException) as error:
             main.assistant_chat(main.AssistantRequest(prompt="How does a hash map help with pair sum?"))
         self.assertEqual(error.exception.status_code, 503)
+
+    def test_tutor_answers_general_questions_without_retrieved_notes(self):
+        answer_text = "40% of 20 is 8. Convert 40% to 0.4, then multiply 0.4 by 20."
+        with patch.object(main, "generate_gemini_content", return_value=answer_text) as generate:
+            answer = main.assistant_chat(main.AssistantRequest(prompt="What is 40% of 20?"))
+
+        prompt = generate.call_args.args[0]
+        self.assertEqual(answer["answer"], answer_text)
+        self.assertEqual(answer["sources"], [])
+        self.assertIn("questions across subjects, math, reasoning", prompt)
+        self.assertIn("optional supporting context, not a limit", prompt)
 
     def test_gemini_request_uses_configured_supported_model(self):
         response = MagicMock()
