@@ -350,6 +350,8 @@ a.primary-btn, a.secondary-btn { text-decoration: none; }
 .assistant-answer li { padding-left:3px }
 .assistant-answer strong { color:#343a4b;font-weight:700 }
 .assistant-answer code { padding:2px 5px;border-radius:4px;background:#f1efff;color:#5545c4;font:13px ui-monospace,Consolas,monospace }
+.assistant-answer .assistant-math { color:inherit;font-size:1.04em }
+.assistant-answer .assistant-math-display { display:block;max-width:100%;overflow-x:auto;padding:2px 0;text-align:center }
 .assistant-reply small { color:#858d9e;font-size:12px }
 
 .job-profile-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px }

@@ -14,6 +14,7 @@ import { loadInterviewHistory } from './interview/engine';
 import CalendarPage, { CalendarActivityDetailPage, DashboardCalendarWidget } from './CalendarPage';
 import { handleUnauthorized } from './auth';
 import { saveCalendarActivity } from './calendar/api';
+import { renderToString } from 'katex';
 
 const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 const TOPIC_CHART_COLORS = ['#6554d2', '#20a779', '#e39a36', '#4285d4', '#d45e7a', '#8a62c7', '#1d9eae', '#bb6b37', '#5b7f3b', '#bf4dce'];
@@ -58,10 +59,21 @@ const learningRoadmap = [
 ];
 
 function formatTutorInline(text) {
-  return text.split(/(\*\*.+?\*\*|`[^`]+`|\$[^$\n]+\$|\*[^*]+\*)/g).map((part, index) => {
+  return text.split(/(`[^`]+`|\$\$[\s\S]+?\$\$|\$[^$\n]+\$|\\\[[\s\S]+?\\\]|\\\([^\n]+?\\\)|\*\*.+?\*\*|\*[^*]+\*)/g).map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
     if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
-    if (part.startsWith('$') && part.endsWith('$')) return <span key={index}>{part.slice(1, -1)}</span>;
+    const math = part.match(/^(?:\$\$([\s\S]+)\$\$|\$([^$\n]+)\$|\\\[([\s\S]+)\\\]|\\\(([\s\S]+)\\\))$/);
+    if (math) {
+      const displayMode = Boolean(math[1] || math[3]);
+      const expression = math[1] || math[2] || math[3] || math[4];
+      return (
+        <span
+          key={index}
+          className={displayMode ? 'assistant-math assistant-math-display' : 'assistant-math'}
+          dangerouslySetInnerHTML={{ __html: renderToString(expression, { displayMode, throwOnError: false }) }}
+        />
+      );
+    }
     if (part.startsWith('*') && part.endsWith('*')) return <em key={index}>{part.slice(1, -1)}</em>;
     return part;
   });
